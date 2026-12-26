@@ -10,15 +10,16 @@ class UserDrilldownController < SimpleDrilldown::Controller
   # How should we count the reords?
   select 'count(*) as count'
 
-  # When listing records, what relations should be included for optimization?
-  # list_includes :user, :comments # TODO(uwe): Read relations from schema?
+  # When listing records, what relations should be preloaded for the fields?
+  list_preload :posts
 
   # In what order should records be listed?
   list_order 'users.created_at'
 
   # Field definitions when listing records
   field :name
-  field :comments, attr_method: ->(user) { user.comments.size }
+  field :comments, attr_method: ->(user) { user.comments.size }, preload: [:comments, { posts: :user }]
+  field :posts, attr_method: ->(user) { user.posts.size }
   field :created_at
   field :updated_at
 

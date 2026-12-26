@@ -76,8 +76,13 @@ class PostsDrilldownController < DrilldownController
   # How should we count the reords?
   select "count(*) as count".freeze
 
-  # When listing records, what relations should be included for optimization?
-  list_includes :user, :comments
+  # When listing records, what relations should be joined?  Joins are for
+  # filtering and ordering; they do not load the associations.
+  list_includes :user
+
+  # What relations should be preloaded for the listed records?  They are loaded
+  # in one pass after the list is built, instead of one query per row.
+  list_preload :user
 
   # In what order should records be listed?
   list_order 'posts.created_at'
@@ -90,7 +95,8 @@ class PostsDrilldownController < DrilldownController
   # readable form.
   field :user, attr_method: lambda { |post| post.user.name }
   field :body, attr_method: lambda { |post| post.body[0..32] }
-  field :comments, attr_method: lambda { |post| post.comments.count }
+  # The "preload" option preloads what the field reads, only when the field is shown.
+  field :comments, attr_method: lambda { |post| post.comments.size }, preload: :comments
 
   dimension :calendar_date, "DATE(posts.created_at)", interval: true
   dimension :comments, "SELECT count(*) FROM comments c WHERE c.post_id = posts.id"

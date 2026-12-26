@@ -24,6 +24,23 @@ class UserDrilldownControllerTest < ActionDispatch::IntegrationTest
     CSS
   end
 
+  test 'the list preloads the associations of its fields once' do
+    assert_queries_match(/FROM "comments"/, count: 1) do
+      assert_queries_match(/FROM "posts"/, count: 1) do
+        get user_drilldown_url, params: { search: { list: 1, fields: %w[name comments posts],
+                                                    dimensions: ['year'] } }
+      end
+    end
+    assert_response :success
+  end
+
+  test 'the list preloads only for the fields shown' do
+    assert_no_queries_match(/FROM "comments"/) do
+      get user_drilldown_url, params: { search: { list: 1, fields: %w[name posts] } }
+    end
+    assert_response :success
+  end
+
   # { :value => 'All', :count => 3, :volume => 22, :volume_compensated => 23}
   def test_index_with_no_dimension
     get user_drilldown_path, params: { search: { filter: { calendar_date: %w[2009-01-01 2009-03-30] } } }

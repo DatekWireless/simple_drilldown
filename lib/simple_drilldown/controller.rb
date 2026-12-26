@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 require 'simple_drilldown/helper'
+require 'simple_drilldown/list_preload'
 require 'simple_drilldown/search'
 
 module SimpleDrilldown
   class Controller < ::ApplicationController
     helper Helper
+    include ListPreload
 
     LIST_LIMIT = 10_000
 
@@ -432,7 +434,7 @@ module SimpleDrilldown
         end
       end
 
-      populate_list(conditions, includes, @result, []) if @search.list
+      populate_and_preload_list(conditions, includes) if @search.list
       render template: '/simple_drilldown/index' if do_render
     end
 
