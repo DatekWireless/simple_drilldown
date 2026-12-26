@@ -15,15 +15,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby-version: [ '3.4', '3.3', 'jruby' ]
+        ruby-version: [ '4.0', '3.4', '3.3', 'jruby' ]
         gemfile:
           - 'rails72_gems.rb'
           - 'rails80_gems.rb'
+          - 'rails81_gems.rb'
         exclude:
           - ruby-version: jruby
             gemfile: rails72_gems.rb
           - ruby-version: jruby
             gemfile: rails80_gems.rb
+          - ruby-version: jruby
+            gemfile: rails81_gems.rb
     env:
       BUNDLE_GEMFILE: gemfiles/${{ matrix.gemfile }}
 
